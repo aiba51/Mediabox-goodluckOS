@@ -40,6 +40,7 @@
 /* Ayni dosya goodluckOS'un puppy uygulamasinda kullaniliyor. */
 static const char *FONT_MAIN = "/usr/share/fonts/Inter_24pt-Medium.ttf";
 static const char *FONT_ALT  = "/home/player/ports/kennel/assets/fonts/Inter-Regular.ttf";
+static const char *FONT_CJK  = "/home/player/.local/share/fonts/NotoSansCJKsc-Regular.ttf";
 static const char *PROG_DIR  = "/home/player/.config/mediabox";
 static const char *PROG_FILE = "/home/player/.config/mediabox/progress.tsv";
 static const char *SET_FILE  = "/home/player/.config/mediabox/settings.cfg";
@@ -84,7 +85,7 @@ static char roots[2][MAXP]; static int nroots;
 static char msg[160];
 
 /* ---------------------------------------------------------------- dil (EN / TR) */
-typedef enum { L_EN, L_TR } Lang;
+typedef enum { L_EN, L_TR, L_ZH } Lang;
 static Lang lang = L_EN;            /* varsayilan Ingilizce; secim settings.cfg'de saklanir */
 static int home_sel;
 
@@ -106,96 +107,111 @@ enum {
     X_N
 };
 
-static const char *const STR[X_N][2] = {
-    [X_MUSIC]       = {"Music", "Müzik"},
-    [X_BOOKS]       = {"Books (PDF)", "Kitaplar (PDF)"},
-    [X_VIDEOS]      = {"Videos", "Videolar"},
-    [X_LANGUAGE]    = {"Language", "Dil"},
-    [X_HELP]        = {"Help", "Yardım"},
-    [X_SUB_MUSIC]   = {"MP3 player", "MP3 oynatıcı"},
-    [X_SUB_BOOKS]   = {"PDF reader", "PDF okuyucu"},
-    [X_SUB_VIDEOS]  = {"MP4 / MKV / AVI player", "MP4 / MKV / AVI oynatıcı"},
-    [X_SUB_HELP]    = {"Controls and folders", "Tuşlar ve klasörler"},
-    [X_INTERNAL]    = {"Internal card", "Dahili kart"},
-    [X_EXTERNAL]    = {"External card", "Harici kart"},
-    [X_NO_FILES]    = {"No files in this folder", "Bu klasörde dosya yok"},
-    [X_NO_FOLDER]   = {"Folder not found: %s", "Klasör yok: %s"},
-    [X_ERR_DIR]     = {"Could not open folder", "Klasör açılamadı"},
-    [X_ITEMS]       = {"%d items", "%d öğe"},
-    [X_NOW_PLAYING] = {"Now playing", "Şimdi çalıyor"},
-    [X_NOTHING]     = {"Nothing is playing", "Hiçbir şey çalmıyor"},
-    [X_REPEAT]      = {"Repeat", "Tekrar"},
-    [X_SHUFFLE]     = {"Shuffle", "Karışık"},
-    [X_OFF]         = {"Off", "Kapalı"},
-    [X_ON]          = {"On", "Açık"},
-    [X_LIST]        = {"List", "Liste"},
-    [X_ONE]         = {"One", "Tek"},
-    [X_ERR_MP3]     = {"Could not open MP3", "MP3 açılamadı"},
-    [X_ERR_AUDIO]   = {"Could not open audio device", "Ses aygıtı açılamadı"},
-    [X_LOADING]     = {"Loading...", "Yükleniyor..."},
-    [X_OPENING]     = {"Opening...", "Açılıyor..."},
-    [X_ERR_PAGE]    = {"Could not render page", "Sayfa çizilemedi"},
-    [X_ERR_MUPDF]   = {"Could not start MuPDF", "MuPDF başlatılamadı"},
-    [X_ERR_LOCKED]  = {"Password-protected PDFs are not supported", "Şifreli PDF açılamaz"},
-    [X_ERR_PDF]     = {"Could not open PDF", "PDF açılamadı"},
-    [X_ZOOM_PAGE]   = {"Fit page", "Sayfaya sığdır"},
-    [X_ZOOM_WIDTH]  = {"Fit width", "Genişliğe sığdır"},
-    [X_ERR_VOPEN]   = {"Could not open video", "Video açılamadı"},
-    [X_ERR_VINFO]   = {"Could not read video info", "Video bilgisi okunamadı"},
-    [X_ERR_NOVID]   = {"No video stream found", "Video akışı yok"},
-    [X_ERR_VCODEC]  = {"Unsupported video format (H.264 / MPEG-4 needed)", "Bu video biçimi desteklenmiyor (H.264 / MPEG-4 gerekir)"},
-    [X_ERR_VSIZE]   = {"Invalid video size", "Geçersiz video boyutu"},
-    [X_ERR_VTEX]    = {"Could not create video texture", "Video dokusu oluşturulamadı"},
-    [X_ERR_THREAD]  = {"Could not start decoder thread", "Çözücü iş parçacığı başlatılamadı"},
-    [X_BUFFERING]   = {"Buffering...", "Yükleniyor..."},
-    [X_VOL]         = {"Vol", "Ses"},
-    [X_DROPPED]     = {"Dropped", "Atlanan"},
-    [X_FIT]         = {"Fit", "Sığdır"},
-    [X_FILL]        = {"Fill", "Doldur"},
-    [X_RESUMED]     = {"Continuing from %s   (Y: start over)", "%s konumundan devam ediliyor   (Y: baştan)"},
-    [X_H_OPEN]      = {"Open", "Aç"},
-    [X_H_BACK]      = {"Back", "Geri"},
-    [X_H_EXIT]      = {"Exit", "Çıkış"},
-    [X_H_PAGE]      = {"Page", "Sayfa"},
-    [X_H_NOWPLAYING]= {"Now playing", "Çalan parça"},
-    [X_H_SEEK]      = {"Seek", "Sar"},
-    [X_H_TRACK]     = {"Track", "Parça"},
-    [X_H_PAUSE]     = {"Pause", "Duraklat"},
-    [X_H_STOP]      = {"Stop", "Durdur"},
-    [X_H_LANG]      = {"Language", "Dil"},
-    [X_HELP_MUSIC_T] = {"Music (MP3)", "Müzik (MP3)"},
+static const char *const STR[X_N][3] = {
+    [X_MUSIC]       = {"Music", "Müzik", "音乐"},
+    [X_BOOKS]       = {"Books (PDF)", "Kitaplar (PDF)", "书籍 (PDF)"},
+    [X_VIDEOS]      = {"Videos", "Videolar", "视频"},
+    [X_LANGUAGE]    = {"Language", "Dil", "语言"},
+    [X_HELP]        = {"Help", "Yardım", "帮助"},
+    [X_SUB_MUSIC]   = {"MP3 player", "MP3 oynatıcı", "MP3 播放器"},
+    [X_SUB_BOOKS]   = {"PDF reader", "PDF okuyucu", "PDF 阅读器"},
+    [X_SUB_VIDEOS]  = {"MP4 / MKV / AVI player", "MP4 / MKV / AVI oynatıcı", "MP4 / MKV / AVI 播放器"},
+    [X_SUB_HELP]    = {"Controls and folders", "Tuşlar ve klasörler", "控制与文件夹"},
+    [X_INTERNAL]    = {"Internal card", "Dahili kart", "内置存储"},
+    [X_EXTERNAL]    = {"External card", "Harici kart", "外置存储"},
+    [X_NO_FILES]    = {"No files in this folder", "Bu klasörde dosya yok", "此文件夹中没有文件"},
+    [X_NO_FOLDER]   = {"Folder not found: %s", "Klasör yok: %s", "未找到文件夹: %s"},
+    [X_ERR_DIR]     = {"Could not open folder", "Klasör açılamadı", "无法打开文件夹"},
+    [X_ITEMS]       = {"%d items", "%d öğe", "%d 项"},
+    [X_NOW_PLAYING] = {"Now playing", "Şimdi çalıyor", "正在播放"},
+    [X_NOTHING]     = {"Nothing is playing", "Hiçbir şey çalmıyor", "没有正在播放的内容"},
+    [X_REPEAT]      = {"Repeat", "Tekrar", "循环"},
+    [X_SHUFFLE]     = {"Shuffle", "Karışık", "随机"},
+    [X_OFF]         = {"Off", "Kapalı", "关闭"},
+    [X_ON]          = {"On", "Açık", "开启"},
+    [X_LIST]        = {"List", "Liste", "列表"},
+    [X_ONE]         = {"One", "Tek", "单曲"},
+    [X_ERR_MP3]     = {"Could not open MP3", "MP3 açılamadı", "无法打开 MP3"},
+    [X_ERR_AUDIO]   = {"Could not open audio device", "Ses aygıtı açılamadı", "无法打开音频设备"},
+    [X_LOADING]     = {"Loading...", "Yükleniyor...", "加载中..."},
+    [X_OPENING]     = {"Opening...", "Açılıyor...", "打开中..."},
+    [X_ERR_PAGE]    = {"Could not render page", "Sayfa çizilemedi", "无法渲染页面"},
+    [X_ERR_MUPDF]   = {"Could not start MuPDF", "MuPDF başlatılamadı", "无法启动 MuPDF"},
+    [X_ERR_LOCKED]  = {"Password-protected PDFs are not supported", "Şifreli PDF açılamaz", "不支持加密的 PDF"},
+    [X_ERR_PDF]     = {"Could not open PDF", "PDF açılamadı", "无法打开 PDF"},
+    [X_ZOOM_PAGE]   = {"Fit page", "Sayfaya sığdır", "适合页面"},
+    [X_ZOOM_WIDTH]  = {"Fit width", "Genişliğe sığdır", "适合宽度"},
+    [X_ERR_VOPEN]   = {"Could not open video", "Video açılamadı", "无法打开视频"},
+    [X_ERR_VINFO]   = {"Could not read video info", "Video bilgisi okunamadı", "无法读取视频信息"},
+    [X_ERR_NOVID]   = {"No video stream found", "Video akışı yok", "未找到视频流"},
+    [X_ERR_VCODEC]  = {"Unsupported video format (H.264 / MPEG-4 needed)", "Bu video biçimi desteklenmiyor (H.264 / MPEG-4 gerekir)", "不支持的视频格式（需要 H.264 / MPEG-4）"},
+    [X_ERR_VSIZE]   = {"Invalid video size", "Geçersiz video boyutu", "无效的视频尺寸"},
+    [X_ERR_VTEX]    = {"Could not create video texture", "Video dokusu oluşturulamadı", "无法创建视频纹理"},
+    [X_ERR_THREAD]  = {"Could not start decoder thread", "Çözücü iş parçacığı başlatılamadı", "无法启动解码线程"},
+    [X_BUFFERING]   = {"Buffering...", "Yükleniyor...", "缓冲中..."},
+    [X_VOL]         = {"Vol", "Ses", "音量"},
+    [X_DROPPED]     = {"Dropped", "Atlanan", "丢弃"},
+    [X_FIT]         = {"Fit", "Sığdır", "适合"},
+    [X_FILL]        = {"Fill", "Doldur", "填充"},
+    [X_RESUMED]     = {"Continuing from %s   (Y: start over)", "%s konumundan devam ediliyor   (Y: baştan)", "从 %s 继续播放（Y: 从头开始）"},
+    [X_H_OPEN]      = {"Open", "Aç", "打开"},
+    [X_H_BACK]      = {"Back", "Geri", "返回"},
+    [X_H_EXIT]      = {"Exit", "Çıkış", "退出"},
+    [X_H_PAGE]      = {"Page", "Sayfa", "页码"},
+    [X_H_NOWPLAYING]= {"Now playing", "Çalan parça", "正在播放"},
+    [X_H_SEEK]      = {"Seek", "Sar", "快进"},
+    [X_H_TRACK]     = {"Track", "Parça", "曲目"},
+    [X_H_PAUSE]     = {"Pause", "Duraklat", "暂停"},
+    [X_H_STOP]      = {"Stop", "Durdur", "停止"},
+    [X_H_LANG]      = {"Language", "Dil", "语言"},
+    [X_HELP_MUSIC_T] = {"Music (MP3)", "Müzik (MP3)", "音乐 (MP3)"},
     [X_HELP_MUSIC_1] = {"A pause    < > seek 10 s    L/R previous / next",
-                        "A duraklat    < > 10 sn sar    L/R önceki / sonraki"},
+                        "A duraklat    < > 10 sn sar    L/R önceki / sonraki",
+                        "A 暂停    < > 快进 10 秒    L/R 上一首 / 下一首"},
     [X_HELP_MUSIC_2] = {"X shuffle    Y repeat    Select stop    B back (music keeps playing)",
-                        "X karışık    Y tekrar    Select durdur    B geri (müzik çalmaya devam eder)"},
-    [X_HELP_VIDEO_T] = {"Videos (MP4, MKV, AVI)", "Videolar (MP4, MKV, AVI)"},
+                        "X karışık    Y tekrar    Select durdur    B geri (müzik çalmaya devam eder)",
+                        "X 随机    Y 循环    Select 停止    B 返回（音乐继续播放）"},
+    [X_HELP_VIDEO_T] = {"Videos (MP4, MKV, AVI)", "Videolar (MP4, MKV, AVI)", "视频 (MP4, MKV, AVI)"},
     [X_HELP_VIDEO_1] = {"A pause    < > seek (hold to speed up)    L/R 1 min steps",
-                        "A duraklat    < > sar (basılı tut, hızlanır)    L/R 1 dk adımlar"},
+                        "A duraklat    < > sar (basılı tut, hızlanır)    L/R 1 dk adımlar",
+                        "A 暂停    < > 快进（按住加速）    L/R 1 分钟步进"},
     [X_HELP_VIDEO_2] = {"^ v volume    X fit / fill    Y start over    B quit (position is saved)",
-                        "^ v ses    X sığdır / doldur    Y baştan    B çık (konum kaydedilir)"},
-    [X_HELP_BOOK_T]  = {"Books (PDF)", "Kitaplar (PDF)"},
+                        "^ v ses    X sığdır / doldur    Y baştan    B çık (konum kaydedilir)",
+                        "^ v 音量    X 适合 / 填充    Y 从头开始    B 退出（位置已保存）"},
+    [X_HELP_BOOK_T]  = {"Books (PDF)", "Kitaplar (PDF)", "书籍 (PDF)"},
     [X_HELP_BOOK_1]  = {"L/R page    L2/R2 10 pages    A zoom    X fit page",
-                        "L/R sayfa    L2/R2 10 sayfa    A yakınlaştır    X sayfaya sığdır"},
+                        "L/R sayfa    L2/R2 10 sayfa    A yakınlaştır    X sayfaya sığdır",
+                        "L/R 翻页    L2/R2 翻 10 页    A 缩放    X 适合页面"},
     [X_HELP_BOOK_2]  = {"D-pad scrolls a zoomed page    B back (your page is saved)",
-                        "Yön tuşları büyütülmüş sayfayı kaydırır    B geri (sayfa konumu kaydedilir)"},
-    [X_HELP_DIR_T]   = {"Folders", "Klasörler"},
+                        "Yön tuşları büyütülmüş sayfayı kaydırır    B geri (sayfa konumu kaydedilir)",
+                        "方向键滚动缩放页面    B 返回（页码已保存）"},
+    [X_HELP_DIR_T]   = {"Folders", "Klasörler", "文件夹"},
     [X_HELP_DIR_1]   = {"/home/player/music    /home/player/books    /home/player/videos",
+                        "/home/player/music    /home/player/books    /home/player/videos",
                         "/home/player/music    /home/player/books    /home/player/videos"},
     [X_HELP_DIR_2]   = {"Same folder names on the external card: /media/external/...",
-                        "Harici kartta aynı klasör adları: /media/external/..."},
+                        "Harici kartta aynı klasör adları: /media/external/...",
+                        "外置存储上使用相同的文件夹名称: /media/external/..."},
     [X_HELP_LANG]    = {"Y on the main menu switches between English and Turkish",
-                        "Ana menüde Y tuşu İngilizce ile Türkçe arasında geçiş yapar"},
+                        "Ana menüde Y tuşu İngilizce ile Türkçe arasında geçiş yapar",
+                        "主菜单按 Y 键可在英语、土耳其语和中文之间切换"},
 };
 #define TX(id) (STR[id][lang])
 
 static char mixer_name[64];          /* settings.cfg: mixer=NAME (bos: otomatik sec) */
+
+static const char *font_for_lang(void) {
+    if (lang == L_ZH) return FONT_CJK;
+    return access(FONT_MAIN, R_OK) == 0 ? FONT_MAIN : FONT_ALT;
+}
 
 static void settings_load(void) {
     FILE *f = fopen(SET_FILE, "r");
     if (!f) return;
     char l[64];
     while (fgets(l, sizeof l, f)) {
-        if (strncmp(l, "lang=tr", 7) == 0) lang = L_TR;
+        if (strncmp(l, "lang=zh", 7) == 0) lang = L_ZH;
+        else if (strncmp(l, "lang=tr", 7) == 0) lang = L_TR;
         else if (strncmp(l, "lang=en", 7) == 0) lang = L_EN;
         else if (strncmp(l, "mixer=", 6) == 0) {
             snprintf(mixer_name, sizeof mixer_name, "%s", l + 6);
@@ -209,13 +225,14 @@ static void settings_save(void) {
     mkdir(PROG_DIR, 0755);
     FILE *f = fopen(SET_FILE, "w");
     if (!f) return;
-    fprintf(f, "lang=%s\n", lang == L_TR ? "tr" : "en");
+    const char *lname = lang == L_ZH ? "zh" : lang == L_TR ? "tr" : "en";
+    fprintf(f, "lang=%s\n", lname);
     if (mixer_name[0]) fprintf(f, "mixer=%s\n", mixer_name);
     fclose(f);
 }
 
 static void lang_toggle(void) {
-    lang = lang == L_EN ? L_TR : L_EN;
+    lang = (lang + 1) % 3;   /* EN -> TR -> ZH -> EN */
     settings_save();
     dirty = 1;
 }
@@ -1875,7 +1892,7 @@ static void home_info(EType t, const char **title, const char **sub, SDL_Color *
     case T_CAT_MUSIC: *title = TX(X_MUSIC);  *sub = TX(X_SUB_MUSIC);  *col = CC_MUSIC; break;
     case T_CAT_BOOKS: *title = TX(X_BOOKS);  *sub = TX(X_SUB_BOOKS);  *col = CC_BOOKS; break;
     case T_CAT_VIDEO: *title = TX(X_VIDEOS); *sub = TX(X_SUB_VIDEOS); *col = CC_VIDEO; break;
-    case T_CAT_LANG:  *title = TX(X_LANGUAGE); *sub = lang == L_EN ? "English" : "Türkçe"; *col = CC_LANG; break;
+    case T_CAT_LANG:  *title = TX(X_LANGUAGE); *sub = lang == L_EN ? "English" : lang == L_TR ? "Türkçe" : "中文"; *col = CC_LANG; break;
     default:          *title = TX(X_HELP);   *sub = TX(X_SUB_HELP);   *col = CC_HELP; break;
     }
 }
@@ -1903,12 +1920,18 @@ static void draw_home(void) {
         case T_CAT_MUSIC: icon_note(cx, cy + 1, 14, C_DARK); break;
         case T_CAT_BOOKS: icon_book(cx, cy, 13, C_DARK); break;
         case T_CAT_VIDEO: icon_video(cx, cy, 15, C_DARK, col); break;
-        case T_CAT_LANG:  draw_text_center(f_small, lang == L_EN ? "EN" : "TR", cx, cy - 12, C_DARK, 0); break;
+        case T_CAT_LANG:  draw_text_center(f_small, lang == L_EN ? "EN" : lang == L_TR ? "TR" : "中", cx, cy - 12, C_DARK, 0); break;
         default:          draw_text_center(f_mid, "?", cx, cy - 15, C_DARK, 0); break;
         }
         draw_text(f_mid, title, x + 70, y + 6, C_TEXT, w - 150);
         draw_text(f_tiny, sub, x + 70, y + 35, C_DIM, w - 150);
-        if (ents[i].type == T_CAT_LANG) pill(x + w - 14, y + 19, lang == L_EN ? "EN  >  TR" : "TR  >  EN", C_PILL, C_TEXT);
+        if (ents[i].type == T_CAT_LANG) {
+            const char *cur = lang == L_EN ? "EN" : lang == L_TR ? "TR" : "中";
+            const char *nxt = lang == L_EN ? "TR" : lang == L_TR ? "中" : "EN";
+            char buf[32];
+            snprintf(buf, sizeof buf, "%s  >  %s", cur, nxt);
+            pill(x + w - 14, y + 19, buf, C_PILL, C_TEXT);
+        }
         else if (on) icon_play(x + w - 26, y + 30, 7, col);
     }
     if (np_visible()) draw_now_playing_bar();
@@ -2219,7 +2242,7 @@ int main(void) {
     SDL_GameControllerAddMapping(PAD_MAP);
     open_pad();
 
-    const char *ff = access(FONT_MAIN, R_OK) == 0 ? FONT_MAIN : FONT_ALT;
+    const char *ff = font_for_lang();
     f_big   = TTF_OpenFont(ff, 30);
     f_mid   = TTF_OpenFont(ff, 22);
     f_small = TTF_OpenFont(ff, 18);
