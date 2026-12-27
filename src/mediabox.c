@@ -40,7 +40,7 @@
 /* Ayni dosya goodluckOS'un puppy uygulamasinda kullaniliyor. */
 static const char *FONT_MAIN = "/usr/share/fonts/Inter_24pt-Medium.ttf";
 static const char *FONT_ALT  = "/home/player/ports/kennel/assets/fonts/Inter-Regular.ttf";
-static const char *FONT_CJK  = "/home/player/.local/share/fonts/NotoSansCJKsc-Regular.ttf";
+static const char *FONT_CJK  = "/home/player/ports/kennel/assets/fonts/NotoSansCJKsc-Regular.ttf";
 static const char *PROG_DIR  = "/home/player/.config/mediabox";
 static const char *PROG_FILE = "/home/player/.config/mediabox/progress.tsv";
 static const char *SET_FILE  = "/home/player/.config/mediabox/settings.cfg";
@@ -201,7 +201,7 @@ static const char *const STR[X_N][3] = {
 static char mixer_name[64];          /* settings.cfg: mixer=NAME (bos: otomatik sec) */
 
 static const char *font_for_lang(void) {
-    if (lang == L_ZH && access(FONT_CJK, R_OK) == 0) return FONT_CJK;
+    if (lang == L_ZH) return FONT_CJK;
     return access(FONT_MAIN, R_OK) == 0 ? FONT_MAIN : FONT_ALT;
 }
 
@@ -234,15 +234,6 @@ static void settings_save(void) {
 static void lang_toggle(void) {
     lang = (lang + 1) % 3;   /* EN -> TR -> ZH -> EN */
     settings_save();
-    /* reload fonts for new language and clear text cache */
-    TTF_CloseFont(f_big); TTF_CloseFont(f_mid);
-    TTF_CloseFont(f_small); TTF_CloseFont(f_tiny);
-    tc_free();
-    const char *ff = font_for_lang();
-    f_big   = TTF_OpenFont(ff, 30);
-    f_mid   = TTF_OpenFont(ff, 22);
-    f_small = TTF_OpenFont(ff, 18);
-    f_tiny  = TTF_OpenFont(ff, 14);
     dirty = 1;
 }
 
