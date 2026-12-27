@@ -234,6 +234,14 @@ static void settings_save(void) {
 static void lang_toggle(void) {
     lang = (lang + 1) % 3;   /* EN -> TR -> ZH -> EN */
     settings_save();
+	/* reload fonts for new language and clear text cache */
+    TTF_CloseFont(f_big); TTF_CloseFont(f_mid);             TTF_CloseFont(f_small); TTF_CloseFont(f_tiny);
+    tc_free();
+    const char *ff = font_for_lang();
+    f_big   = TTF_OpenFont(ff, 30);
+    f_mid   = TTF_OpenFont(ff, 22);
+    f_small = TTF_OpenFont(ff, 18);
+    f_tiny  = TTF_OpenFont(ff, 14);
     dirty = 1;
 }
 
