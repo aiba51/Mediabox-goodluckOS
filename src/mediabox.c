@@ -253,17 +253,7 @@ static void fonts_reload(void) {
 /* 前向声明 */
 static void tc_free(void); 
 
-static void lang_toggle(void) {
-    lang = (lang + 1) % 3;
-    settings_save();
-	// 新增：按新语言重新加载字体
-	fonts_reload();
-	// 清旧文本纹理缓存
-    tc_free();
-    memset(tcache, 0, sizeof tcache);
-    tc_clock = 0;
-    dirty = 1;
-}
+static void lang_toggle(void);
 
 /* ---------------------------------------------------------------- yardimcilar */
 static void fill(int x, int y, int w, int h, SDL_Color c, int a) {
@@ -287,7 +277,19 @@ static Uint32 tc_clock;
 
 static void tc_free(void) {
     for (int i = 0; i < TC_N; i++)
-        if (tcache[i].t) { SDL_DestroyTexture(tcache[i].t); tcache[i].t = NULL; }
+    	if (tcache[i].t) { SDL_DestroyTexture(tcache[i].t); tcache[i].t = NULL; }
+}
+
+static void lang_toggle(void) {
+    lang = (lang + 1) % 3;
+    settings_save();
+	// 新增：按新语言重新加载字体
+	fonts_reload();
+	// 清旧文本纹理缓存
+    tc_free();
+    memset(tcache, 0, sizeof tcache);
+    tc_clock = 0;
+    dirty = 1;
 }
 
 static void draw_text(TTF_Font *f, const char *s, int x, int y, SDL_Color c, int maxw) {
@@ -295,13 +297,13 @@ static void draw_text(TTF_Font *f, const char *s, int x, int y, SDL_Color c, int
     char buf[512];
     snprintf(buf, sizeof buf, "%s", s);
     if (maxw > 0 && text_w(f, buf) > maxw) {
-        size_t n = strlen(buf);
-        while (n > 0) {
-            n--;
-            while (n > 0 && (buf[n] & 0xC0) == 0x80) n--;   /* UTF-8 karakter basina git */
-            buf[n] = 0;
-            char t[520];
-            snprintf(t, sizeof t, "%s...", buf);
+    	size_t n = strlen(buf);
+    	while (n > 0) {
+    		n--;
+    		while (n > 0 && (buf[n] & 0xC0) == 0x80) n--;   /* UTF-8 karakter basina git */
+    		buf[n] = 0;
+    		char t[520];
+    		snprintf(t, sizeof t, "%s...", buf);
             if (text_w(f, t) <= maxw) { snprintf(buf, sizeof buf, "%s", t); break; }
         }
     }
