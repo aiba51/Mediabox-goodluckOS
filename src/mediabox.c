@@ -38,7 +38,7 @@
 #define MAXP 1024
 
 /* Ayni dosya goodluckOS'un puppy uygulamasinda kullaniliyor. */
-static const char *FONT_MAIN = "/usr/share/fonts/Inter_24pt-Medium.ttf";
+static const char *FONT_MAIN = "/usr/share/fonts/NotoSansCJKsc-Regular.ttf";
 static const char *FONT_ALT  = "/home/player/ports/kennel/assets/fonts/Inter-Regular.ttf";
 static const char *FONT_CJK  = "/home/player/ports/kennel/assets/fonts/NotoSansCJKsc-Regular.ttf";
 static const char *PROG_DIR  = "/home/player/.config/mediabox";
