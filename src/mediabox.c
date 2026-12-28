@@ -231,9 +231,37 @@ static void settings_save(void) {
     fclose(f);
 }
 
+static void fonts_reload(void) {
+    const char *ff = font_for_lang();
+    TTF_Font *b = TTF_OpenFont(ff, 30);
+    TTF_Font *m = TTF_OpenFont(ff, 22);
+    TTF_Font *s = TTF_OpenFont(ff, 18);
+    TTF_Font *t = TTF_OpenFont(ff, 14);
+	/* 新字体打不开就保留旧的，避免悬空指针 */
+    if (!b || !m || !s || !t) {
+    	if (b) TTF_CloseFont(b);
+    	if (m) TTF_CloseFont(m);
+    	if (s) TTF_CloseFont(s);
+    	if (t) TTF_CloseFont(t);
+    	return;
+    }
+    TTF_CloseFont(f_big);   f_big   = b;
+    TTF_CloseFont(f_mid);   f_mid   = m;
+    TTF_CloseFont(f_small); f_small = s;
+    TTF_CloseFont(f_tiny);  f_tiny  = t;
+}
+/* 前向声明 */
+static void tc_free(void); 
+
 static void lang_toggle(void) {
-    lang = (lang + 1) % 3;   /* EN -> TR -> ZH -> EN */
+    lang = (lang + 1) % 3;
     settings_save();
+	// 新增：按新语言重新加载字体
+	fonts_reload();
+	// 清旧文本纹理缓存
+    tc_free();
+    memset(tcache, 0, sizeof tcache);
+    tc_clock = 0;
     dirty = 1;
 }
 
